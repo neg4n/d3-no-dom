@@ -4,26 +4,26 @@ import { clone, isString, mergeDeep, set } from 'remeda'
 import type { PartialDeep, Promisable, RequiredDeep } from 'type-fest'
 import { toSvgBase64 } from './utils.js'
 
-type WindowLike = {
+export type WindowLike = {
   document: Document & {
     body: HTMLElement
   }
 } & Record<string, unknown>
 
-interface DomWithBody {
+export interface DomWithBody {
   window: WindowLike
 }
 
-type DomProvider<T extends DomWithBody> = new (html: string) => T
+export type DomProvider<T extends DomWithBody> = new (html: string) => T
 
 interface PrepareSvgServerSideRendererParams<T extends DomWithBody> {
   domProvider: DomProvider<T>
   d3Instance: typeof D3
 }
 
-type D3Selection<T extends D3.BaseType> = D3.Selection<T, unknown, null, undefined>
+export type D3Selection<T extends D3.BaseType> = D3.Selection<T, unknown, null, undefined>
 
-type PrepareSvgServerSideRender<T extends DomWithBody> = ({
+export type PrepareSvgServerSideRender<T extends DomWithBody> = ({
   currentDom,
   d3Selection,
   svgNode,
@@ -35,11 +35,11 @@ type PrepareSvgServerSideRender<T extends DomWithBody> = ({
 
 type NumericString = `${number}` | `${number}e${number}` | `${number}E${number}`
 
-type SvgViewbox =
+export type SvgViewbox =
   | `${NumericString},${NumericString},${NumericString},${NumericString}`
   | `${NumericString} ${NumericString} ${NumericString} ${NumericString}`
 
-type PrepareSvgServerSideRenderOptions = PartialDeep<{
+export type PrepareSvgServerSideRenderOptions = PartialDeep<{
   svg: {
     width: number
     height: number
