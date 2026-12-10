@@ -283,11 +283,11 @@ All contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the wo
 ## License
 
 <!-- promat:spec:license legal
-config|license=MIT|holder="Igor Klepacki a.k.a \"neg4n\""|since=2024
+config|license=MIT|holder="Igor Klepacki, trading as Enfour Digital"|since=2024
 -->
 <!-- promat:begin:license legal -->
 
-Released under the [MIT](LICENSE) license. Copyright © 2024–2026 Igor Klepacki a.k.a "neg4n".
+Released under the [MIT](LICENSE) license. Copyright © 2024–2026 Igor Klepacki, trading as Enfour Digital.
 
 <!-- promat:end:license legal -->
 
