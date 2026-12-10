@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { D3Selection, DomProvider, DomWithBody } from '../src/index'
 import { prepareSvgServerSideRenderer } from '../src/index'
 import { HappyDom, JSDOM, Linkedom } from './dom-providers'
-import { countSvgs, decodeSvgDataUrl, parseSvg } from './svg'
+import { countSvgs, decodeSvgDataUrl, parseSvg, standaloneSvgNamespace } from './svg'
 
 const drawCircle = ({ d3Selection }: { d3Selection: D3Selection<SVGSVGElement> }) => {
   d3Selection.append('circle').attr('r', 40)
@@ -18,6 +18,24 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
   const createRenderer = () => prepareSvgServerSideRenderer({ d3Instance: d3, domProvider })
 
   describe(`prepareSvgServerSideRenderer with ${name}`, () => {
+    describe('standalone svg', () => {
+      it('declares the SVG namespace, so the markup works as an .svg file', async () => {
+        const { render } = createRenderer()
+
+        const result = await render(drawCircle)
+
+        expect(standaloneSvgNamespace(result)).toBe('http://www.w3.org/2000/svg')
+      })
+
+      it('declares the SVG namespace in the base64 data URL', async () => {
+        const { render } = createRenderer()
+
+        const dataUrl = await render(drawCircle, { asBase64: true })
+
+        expect(standaloneSvgNamespace(decodeSvgDataUrl(dataUrl))).toBe('http://www.w3.org/2000/svg')
+      })
+    })
+
     describe('svg options', () => {
       it('renders a 100 by 100 svg by default', async () => {
         const { render } = createRenderer()

@@ -1,3 +1,4 @@
+import { JSDOM } from 'jsdom'
 import { parseHTML } from 'linkedom'
 
 const DATA_URL_PREFIX = 'data:image/svg+xml;base64,'
@@ -21,4 +22,13 @@ export function decodeSvgDataUrl(dataUrl: string): string {
   }
   const binary = atob(dataUrl.slice(DATA_URL_PREFIX.length))
   return new TextDecoder().decode(Uint8Array.from(binary, char => char.codePointAt(0) ?? 0))
+}
+
+const { DOMParser } = new JSDOM().window
+
+// Parses markup as a standalone SVG file, the way an <img> data URL or resvg reads it, and
+// returns the namespace of its <svg> root. Without an xmlns declaration that is null.
+export function standaloneSvgNamespace(markup: string): string | null {
+  const root = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement
+  return root.localName === 'svg' ? root.namespaceURI : null
 }
