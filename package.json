@@ -23,7 +23,7 @@
   "scripts": {
     "build": "rolldown -c",
     "dev": "rolldown -c --watch",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
