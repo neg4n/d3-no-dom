@@ -1,7 +1,7 @@
 {
   "name": "d3-no-dom",
   "version": "2.1.0",
-  "description": "Fully use d3 in environments without DOM",
+  "description": "Render d3 charts to SVG without a browser DOM, in Vercel Functions and other server runtimes",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.esm.js",
@@ -38,16 +38,19 @@
   },
   "keywords": [
     "d3",
-    "ssr",
-    "server-side-rendering",
-    "typescript",
     "svg",
-    "cloudflare-workers",
+    "charts",
+    "server-side-rendering",
+    "ssr",
+    "vercel",
     "vercel-functions",
     "linkedom",
-    "svg-to-png",
+    "happy-dom",
     "jsdom",
-    "dom"
+    "dom",
+    "typescript",
+    "satori",
+    "cloudflare-workers"
   ],
   "author": {
     "email": "neg4n@icloud.com",
