@@ -194,6 +194,41 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
 
         expect(body?.childNodes).toHaveLength(0)
       })
+
+      it('keeps concurrent renders apart', async () => {
+        const { render } = createRenderer()
+
+        // The first render is still waiting when the second one starts and finishes.
+        const [first, second] = await Promise.all([
+          render(async ({ d3Selection }) => {
+            await sleep(20)
+            d3Selection.append('text').text('first')
+          }),
+          render(({ d3Selection }) => {
+            d3Selection.append('text').text('second')
+          }),
+        ])
+
+        expect(parseSvg(first).textContent).toBe('first')
+        expect(parseSvg(second).textContent).toBe('second')
+      })
+
+      it('cleans up after a render function throws', async () => {
+        const { render } = createRenderer()
+
+        await expect(
+          render(({ d3Selection }) => {
+            d3Selection.append('text').text('broken')
+            throw new Error('no data')
+          })
+        ).rejects.toThrow('no data')
+        const next = await render(({ d3Selection }) => {
+          d3Selection.append('text').text('next')
+        })
+
+        expect(countSvgs(next)).toBe(1)
+        expect(parseSvg(next).textContent).toBe('next')
+      })
     })
   })
 }

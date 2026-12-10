@@ -64,7 +64,6 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
   domProvider,
 }: PrepareSvgServerSideRendererParams<T>) {
   const dom = new domProvider('<body></body>')
-  const body = d3Instance.select(dom.window.document.body)
 
   const render = async (
     fn: PrepareSvgServerSideRender<T>,
@@ -75,9 +74,6 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
       options
     ) as RequiredDeep<PrepareSvgServerSideRenderOptions>
     const svgNode = dom.window.document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-
-    dom.window.document.body.append(svgNode)
-
     svgNode.setAttribute('width', `${renderOptions.svg.width}`)
     svgNode.setAttribute('height', `${renderOptions.svg.height}`)
     svgNode.setAttribute('viewBox', `${renderOptions.svg.viewBox}`)
@@ -104,15 +100,19 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
         })
       : svgNode
 
-    const result = await fn({
-      currentDom: dom,
-      svgNode: svgToOperate,
-      d3Selection: body.select('svg'),
-    })
-
-    const renderedHtmlString = clone(isString(result) ? result : svgToOperate.outerHTML)
-    svgNode.remove()
-    return renderOptions.asBase64 ? toSvgBase64(renderedHtmlString) : renderedHtmlString
+    // Every render gets its own node, so concurrent renders on one renderer never share one.
+    dom.window.document.body.append(svgNode)
+    try {
+      const result = await fn({
+        currentDom: dom,
+        svgNode: svgToOperate,
+        d3Selection: d3Instance.select(svgNode),
+      })
+      const renderedHtmlString = clone(isString(result) ? result : svgToOperate.outerHTML)
+      return renderOptions.asBase64 ? toSvgBase64(renderedHtmlString) : renderedHtmlString
+    } finally {
+      svgNode.remove()
+    }
   }
 
   return {
