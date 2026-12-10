@@ -1,0 +1,20 @@
+{
+  "name": "d3-no-dom-vercel-functions",
+  "private": true,
+  "description": "d3 bar charts rendered by Vercel Functions with d3-no-dom, on jsdom, linkedom and happy-dom",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "d3": "^7.9.0",
+    "d3-no-dom": "^2.2.0",
+    "happy-dom": "^21.0.4",
+    "jsdom": "^31.0.1",
+    "linkedom": "^0.18.15"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/jsdom": "^30.0.0"
+  }
+}
