@@ -49,6 +49,9 @@ export type PrepareSvgServerSideRenderOptions = PartialDeep<{
   asBase64: boolean
 }>
 
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
+const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
+
 const DEFAULT_RENDER_OPTIONS: RequiredDeep<PrepareSvgServerSideRenderOptions> = {
   svg: {
     width: 100,
@@ -95,7 +98,10 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
       DEFAULT_RENDER_OPTIONS,
       options
     ) as RequiredDeep<PrepareSvgServerSideRenderOptions>
-    const svgNode = dom.window.document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const svgNode = dom.window.document.createElementNS(SVG_NAMESPACE, 'svg')
+    // DOM libraries serialize an element of an HTML document without its namespace. Without
+    // xmlns, the markup is not an SVG file: resvg rejects it and <img> data URLs show nothing.
+    svgNode.setAttributeNS(XMLNS_NAMESPACE, 'xmlns', SVG_NAMESPACE)
     svgNode.setAttribute('width', `${renderOptions.svg.width}`)
     svgNode.setAttribute('height', `${renderOptions.svg.height}`)
     svgNode.setAttribute('viewBox', `${renderOptions.svg.viewBox}`)
