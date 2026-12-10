@@ -1,4 +1,3 @@
-import { safeHtml } from 'common-tags'
 import type * as D3 from 'd3'
 import { toSvgBase64 } from './utils.js'
 
@@ -88,10 +87,11 @@ function resolveRenderOptions(options: PrepareSvgServerSideRenderOptions): Resol
   }
 }
 
-// Wraps the svg node handed to the render function in safe mode. Writes to innerHTML are
-// escaped, so markup lands as text. Writes to outerHTML are ignored: they would replace the
-// node the renderer reads. Every other read and write goes to the node itself, because DOM
-// implementations such as jsdom 30+ reject getters and methods called on a proxy.
+// Wraps the svg node handed to the render function in safe mode. Strings written to
+// innerHTML become the node's text, so markup in them is not parsed. Writes to outerHTML are
+// ignored: they would replace the node the renderer reads. Every other read and write goes
+// to the node itself, because DOM implementations such as jsdom 30+ reject getters and
+// methods called on a proxy.
 function createSafeSvgNode(svgNode: SVGSVGElement): SVGSVGElement {
   return new Proxy(svgNode, {
     get(target, property) {
@@ -103,7 +103,7 @@ function createSafeSvgNode(svgNode: SVGSVGElement): SVGSVGElement {
         return true
       }
       if (property === 'innerHTML' && typeof value === 'string') {
-        return Reflect.set(target, property, safeHtml`${value}`, target)
+        return Reflect.set(target, 'textContent', value, target)
       }
       return Reflect.set(target, property, value, target)
     },
