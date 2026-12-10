@@ -4,8 +4,9 @@
     "noEmit": true,
     "rootDir": ".",
     "preserveSymlinks": false,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": { "d3-no-dom": ["./src/index.ts"] }
   },
-  "include": ["src/**/*", "test/**/*"],
+  "include": ["src/**/*", "test/**/*", "examples/**/*"],
   "exclude": ["node_modules", "dist"]
 }
