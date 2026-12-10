@@ -260,7 +260,7 @@ Creates an `<svg>`, calls `fn`, removes the `<svg>` again, and resolves to its m
 | `svgNode` | `SVGSVGElement` | The `<svg>` node. In safe mode, writes to it are filtered (see `safe`). |
 | `currentDom` | your `domProvider` instance | The whole DOM. |
 
-`options`, all optional:
+`options`, all optional. An option that is missing or set to `undefined` gets its default:
 
 | Option | Default | Description |
 | --- | --- | --- |

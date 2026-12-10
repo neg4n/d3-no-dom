@@ -11,9 +11,6 @@ importers:
       common-tags:
         specifier: ^1.8.2
         version: 1.8.2
-      remeda:
-        specifier: ^2.62.4
-        version: 2.62.4
     devDependencies:
       '@changesets/cli':
         specifier: 3.1.0
@@ -1907,10 +1904,6 @@ packages:
 
   queue-microtask@1.2.3:
     resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
-
-  remeda@2.62.4:
-    resolution: {integrity: sha512-u0uEqb84MKrAEl8oiL98KI0BHT/6h64XlEFv2lg7FBHHMmsWp7FRhPeZo94fzP5UW9dmBgF+067KSwfRczOdoA==}
-    engines: {node: '>=18.0.0'}
 
   resolve-pkg-maps@1.0.0:
     resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
@@ -3877,8 +3870,6 @@ snapshots:
   punycode@2.3.1: {}
 
   queue-microtask@1.2.3: {}
-
-  remeda@2.62.4: {}
 
   resolve-pkg-maps@1.0.0: {}
 
