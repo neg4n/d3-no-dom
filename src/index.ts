@@ -1,6 +1,5 @@
 import { safeHtml } from 'common-tags'
 import type * as D3 from 'd3'
-import { isString, mergeDeep } from 'remeda'
 import { toSvgBase64 } from './utils.js'
 
 type Promisable<T> = T | PromiseLike<T>
@@ -40,14 +39,17 @@ export type SvgViewbox =
   | `${NumericString},${NumericString},${NumericString},${NumericString}`
   | `${NumericString} ${NumericString} ${NumericString} ${NumericString}`
 
+// An option that is missing or undefined gets its default.
 export interface PrepareSvgServerSideRenderOptions {
-  svg?: {
-    width?: number
-    height?: number
-    viewBox?: SvgViewbox
-  }
-  safe?: boolean
-  asBase64?: boolean
+  svg?:
+    | {
+        width?: number | undefined
+        height?: number | undefined
+        viewBox?: SvgViewbox | undefined
+      }
+    | undefined
+  safe?: boolean | undefined
+  asBase64?: boolean | undefined
 }
 
 interface ResolvedRenderOptions {
@@ -71,6 +73,19 @@ const DEFAULT_RENDER_OPTIONS: ResolvedRenderOptions = {
   },
   safe: true,
   asBase64: false,
+}
+
+function resolveRenderOptions(options: PrepareSvgServerSideRenderOptions): ResolvedRenderOptions {
+  const defaults = DEFAULT_RENDER_OPTIONS
+  return {
+    svg: {
+      width: options.svg?.width ?? defaults.svg.width,
+      height: options.svg?.height ?? defaults.svg.height,
+      viewBox: options.svg?.viewBox ?? defaults.svg.viewBox,
+    },
+    safe: options.safe ?? defaults.safe,
+    asBase64: options.asBase64 ?? defaults.asBase64,
+  }
 }
 
 // Wraps the svg node handed to the render function in safe mode. Writes to innerHTML are
@@ -105,7 +120,7 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
     fn: PrepareSvgServerSideRender<T>,
     options: PrepareSvgServerSideRenderOptions = {}
   ) => {
-    const renderOptions = mergeDeep(DEFAULT_RENDER_OPTIONS, options) as ResolvedRenderOptions
+    const renderOptions = resolveRenderOptions(options)
     const svgNode = dom.window.document.createElementNS(SVG_NAMESPACE, 'svg')
     // DOM libraries serialize an element of an HTML document without its namespace. Without
     // xmlns, the markup is not an SVG file: resvg rejects it and <img> data URLs show nothing.
@@ -122,7 +137,7 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
         svgNode: renderOptions.safe ? createSafeSvgNode(svgNode) : svgNode,
         d3Selection: d3Instance.select(svgNode),
       })
-      const markup = isString(result) ? result : svgNode.outerHTML
+      const markup = typeof result === 'string' ? result : svgNode.outerHTML
       return renderOptions.asBase64 ? toSvgBase64(markup) : markup
     } finally {
       svgNode.remove()

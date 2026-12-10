@@ -57,6 +57,23 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
         expect(svg.getAttribute('viewBox')).toBe('0 0 100 100')
       })
 
+      it('uses the default for an svg option set to undefined', async () => {
+        const { render } = createRenderer()
+
+        const svg = parseSvg(await render(() => {}, { svg: { width: undefined, height: 50 } }))
+
+        expect(svg.getAttribute('width')).toBe('100')
+        expect(svg.getAttribute('height')).toBe('50')
+      })
+
+      it('uses the default size for svg set to undefined', async () => {
+        const { render } = createRenderer()
+
+        const svg = parseSvg(await render(() => {}, { svg: undefined }))
+
+        expect(svg.getAttribute('viewBox')).toBe('0 0 100 100')
+      })
+
       it('accepts a comma-separated viewBox', async () => {
         const { render } = createRenderer()
 
@@ -184,6 +201,19 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
 
         expect(countSvgs(result)).toBe(1)
         expect(result).not.toContain('script')
+      })
+
+      it('stays on when safe is set to undefined', async () => {
+        const { render } = createRenderer()
+
+        const result = await render(
+          ({ svgNode }) => {
+            svgNode.innerHTML = '<script>alert(1)</script>'
+          },
+          { safe: undefined }
+        )
+
+        expect(parseSvg(result).querySelector('script')).toBeNull()
       })
 
       it('writes innerHTML as markup when safe is false', async () => {

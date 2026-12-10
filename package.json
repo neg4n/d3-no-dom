@@ -68,8 +68,7 @@
   },
   "packageManager": "pnpm@11.28.13",
   "dependencies": {
-    "common-tags": "^1.8.2",
-    "remeda": "^2.62.4"
+    "common-tags": "^1.8.2"
   },
   "peerDependencies": {
     "d3": "^7.9.0"
