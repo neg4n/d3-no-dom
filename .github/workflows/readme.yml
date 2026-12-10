@@ -1,0 +1,17 @@
+name: Refresh README
+
+# Promat refreshes the generated sections of README.md (badges, license line)
+# and the year in LICENSE, and opens a PR when something changed.
+# https://github.com/neg4n/promat
+
+on:
+  schedule: [{ cron: '0 6 * * 1' }]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  promat:
+    if: ${{ !github.event.repository.is_template }}
+    permissions: { contents: write, pull-requests: write }
+    uses: neg4n/promat/.github/workflows/promat.yml@7f274f976c0836f9fb7a84093b175bcf5dac3404 # v0.3.1
