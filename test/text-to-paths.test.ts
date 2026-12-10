@@ -15,7 +15,11 @@ const svgWith = (markup: string) => {
 }
 
 const extent = (path: Element | null) => {
-  const numbers = (path?.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/gu) ?? []).map(Number)
+  const data = path?.getAttribute('d') ?? ''
+  if (/[^MLQCZ\d\s.,-]/u.test(data)) {
+    throw new Error(`extent reads only absolute M, L, Q, C and Z commands, got "${data}"`)
+  }
+  const numbers = (data.match(/-?\d+(?:\.\d+)?/gu) ?? []).map(Number)
   const xs = numbers.filter((_, i) => i % 2 === 0)
   const ys = numbers.filter((_, i) => i % 2 === 1)
   return {
@@ -80,6 +84,25 @@ describe('examples/vercel-functions/src/text-to-paths', () => {
     const large = extent(svgWith('<text font-size="20">Mon</text>').querySelector('path'))
 
     expect(large.maxX - large.minX).toBeCloseTo((small.maxX - small.minX) * 2, 0)
+  })
+
+  it('throws on a text with a tspan, which it cannot position', () => {
+    expect(() => svgWith('<text>a<tspan dy="1em">b</tspan></text>')).toThrow('<tspan>')
+  })
+
+  it('throws on letter-spacing', () => {
+    expect(() => svgWith('<g letter-spacing="2"><text>Mon</text></g>')).toThrow('letter-spacing')
+  })
+
+  it('throws on a length in a unit other than px or em', () => {
+    expect(() => svgWith('<text x="10pt">Mon</text>')).toThrow('"10pt"')
+  })
+
+  it('reads px lengths as user units', () => {
+    const px = extent(svgWith('<text x="100px" font-size="20px">Mon</text>').querySelector('path'))
+    const plain = extent(svgWith('<text x="100" font-size="20">Mon</text>').querySelector('path'))
+
+    expect(px).toStrictEqual(plain)
   })
 
   it('keeps the fill, class and transform of the text', () => {

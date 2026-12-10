@@ -162,7 +162,7 @@ const chart = await render(
 )
 ```
 
-`textToPaths` is in [`src/text-to-paths.ts`](examples/vercel-functions/src/text-to-paths.ts) of the Vercel example. It draws the glyphs with [opentype.js][opentype] and supports what d3 axes and labels use. Copy it into your project. [`api/card.ts`](examples/vercel-functions/api/card.ts) is the complete function. It uses no React, because satori also takes plain objects in the shape of React elements.
+`textToPaths` is in [`src/text-to-paths.ts`](examples/vercel-functions/src/text-to-paths.ts) of the Vercel example. It draws the glyphs with [opentype.js][opentype] and supports what d3 axes and labels use: one line of text per `<text>`, and lengths in `px` or `em`. It throws on `<tspan>`, `letter-spacing` and other units instead of drawing them wrong. Copy it into your project. [`api/card.ts`](examples/vercel-functions/api/card.ts) is the complete function. It uses no React, because satori also takes plain objects in the shape of React elements.
 
 ### Make an Open Graph image with next/og
 
