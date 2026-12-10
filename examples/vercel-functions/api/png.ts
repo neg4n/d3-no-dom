@@ -7,7 +7,6 @@ import { Linkedom } from '../src/linkedom.js'
 
 const { render } = prepareSvgServerSideRenderer({ d3Instance: d3, domProvider: Linkedom })
 
-// The d3 chart as a PNG at twice its size: resvg-js turns the svg markup into pixels.
 export async function GET(request: Request): Promise<Response> {
   const parsed = barsFromRequest(request)
   if (!parsed.ok) {

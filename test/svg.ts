@@ -3,7 +3,6 @@ import { parseHTML } from 'linkedom'
 
 const DATA_URL_PREFIX = 'data:image/svg+xml;base64,'
 
-// DOM libraries serialize attributes in different orders, so tests read the parsed svg.
 export function parseSvg(markup: string): SVGSVGElement {
   const svg = parseHTML(`<html><body>${markup}</body></html>`).document.querySelector('svg')
   if (!svg) {
@@ -26,8 +25,6 @@ export function decodeSvgDataUrl(dataUrl: string): string {
 
 const { DOMParser } = new JSDOM().window
 
-// Parses markup as a standalone SVG file, the way an <img> data URL or resvg reads it, and
-// returns the namespace of its <svg> root. Without an xmlns declaration that is null.
 export function standaloneSvgNamespace(markup: string): string | null {
   const root = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement
   return root.localName === 'svg' ? root.namespaceURI : null

@@ -1,8 +1,7 @@
+import type { DomWithBody } from 'd3-no-dom'
 import { parseHTML } from 'linkedom'
 
-// d3-no-dom creates its DOM with `new domProvider(html)` and reads `window.document`.
-// linkedom exposes parseHTML() instead, so this class gives it that shape.
-export class Linkedom {
+export class Linkedom implements DomWithBody {
   window: { document: Document }
 
   constructor(html: string) {

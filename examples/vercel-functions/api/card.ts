@@ -15,9 +15,6 @@ const CARD_HEIGHT = 630
 const CHART_HEIGHT = 460
 const MAX_TITLE_LENGTH = 80
 
-// A 1200×630 card with a title over the d3 chart, as svg. satori lays the card out with
-// flexbox and embeds the chart as an image from its base64 data URL. Social networks need a
-// PNG or JPEG for og:image: pass the same card to `ImageResponse` from next/og for that.
 export async function GET(request: Request): Promise<Response> {
   const parsed = barsFromRequest(request)
   if (!parsed.ok) {
@@ -37,7 +34,6 @@ export async function GET(request: Request): Promise<Response> {
     { svg: CHART_SVG, asBase64: true }
   )
 
-  // satori takes React elements. Plain objects of the same shape work without React.
   const card = {
     type: 'div',
     props: {

@@ -11,19 +11,16 @@ type Render<T extends DomWithBody> = (
   options?: PrepareSvgServerSideRenderOptions
 ) => Promise<string>
 
-// Reads the bars from `?data=Mon:12,Tue:19` in the request URL.
 export function barsFromRequest(request: Request): BarsResult {
   return parseBars(new URL(request.url).searchParams.get('data'))
 }
 
-// The svg options for the bar chart's size.
 export const CHART_SVG = {
   width: WIDTH,
   height: HEIGHT,
   viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
 } satisfies PrepareSvgServerSideRenderOptions['svg']
 
-// Draws the bar chart and resolves to its svg markup.
 export function renderBarChart<T extends DomWithBody>(
   render: Render<T>,
   bars: readonly Bar[]
@@ -43,7 +40,6 @@ export function imageResponse(
   })
 }
 
-// Turns a request for /api/<dom-library>?data=Mon:12,Tue:19 into an svg response.
 export async function chartResponse<T extends DomWithBody>(
   request: Request,
   render: Render<T>

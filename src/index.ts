@@ -38,7 +38,6 @@ export type SvgViewbox =
   | `${NumericString},${NumericString},${NumericString},${NumericString}`
   | `${NumericString} ${NumericString} ${NumericString} ${NumericString}`
 
-// An option that is missing or undefined gets its default.
 export interface PrepareSvgServerSideRenderOptions {
   svg?:
     | {
@@ -87,11 +86,8 @@ function resolveRenderOptions(options: PrepareSvgServerSideRenderOptions): Resol
   }
 }
 
-// Wraps the svg node handed to the render function in safe mode. Strings written to
-// innerHTML become the node's text, so markup in them is not parsed. Writes to outerHTML are
-// ignored: they would replace the node the renderer reads. Every other read and write goes
-// to the node itself, because DOM implementations such as jsdom 30+ reject getters and
-// methods called on a proxy.
+// Reads and writes go to the node itself, because DOM implementations such as jsdom 30+
+// reject getters and methods called on a proxy.
 function createSafeSvgNode(svgNode: SVGSVGElement): SVGSVGElement {
   return new Proxy(svgNode, {
     get(target, property) {
@@ -129,7 +125,6 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
     svgNode.setAttribute('height', `${renderOptions.svg.height}`)
     svgNode.setAttribute('viewBox', `${renderOptions.svg.viewBox}`)
 
-    // Every render gets its own node, so concurrent renders on one renderer never share one.
     dom.window.document.body.append(svgNode)
     try {
       const result = await fn({

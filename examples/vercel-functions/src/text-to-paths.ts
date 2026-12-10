@@ -3,15 +3,12 @@ import { parse } from 'opentype.js/dist/opentype.mjs'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const DEFAULT_FONT_SIZE = 16
-// Attributes that style the text and mean the same on a path.
 const KEPT_ATTRIBUTES = ['class', 'fill', 'fill-opacity', 'opacity', 'transform']
 
-// Reads a TTF, OTF or WOFF file for textToPaths.
 export function parseFont(data: Uint8Array): Font {
   return parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
 }
 
-// Reads an attribute from the element or, like CSS inheritance, from its closest ancestor.
 function inherited(element: Element, name: string): string | null {
   for (let node: Element | null = element; node; node = node.parentElement) {
     const value = node.getAttribute(name)
@@ -22,7 +19,6 @@ function inherited(element: Element, name: string): string | null {
   return null
 }
 
-// A length in user units, `px` or `em`, as d3 axes write `dy="0.71em"`.
 function length(value: string | null, fontSize: number): number {
   if (value === null) {
     return 0
@@ -33,12 +29,6 @@ function length(value: string | null, fontSize: number): number {
   return Number(value.replace(/px$/u, ''))
 }
 
-// Replaces every <text> in the svg with a <path> of its glyphs, drawn from `font`.
-//
-// A rasterizer draws <text> with the fonts it can find, and an svg embedded as an image gets
-// none: satori and @vercel/og pass your fonts only to their own text. Paths look the same
-// everywhere. This handles <text> with one line of text, `x`, `y`, `dx`, `dy`, `font-size`
-// and `text-anchor`, which covers d3 axes and labels. It ignores <tspan> and letter-spacing.
 export function textToPaths(svg: SVGSVGElement, font: Font): void {
   for (const text of svg.querySelectorAll('text')) {
     const content = text.textContent ?? ''

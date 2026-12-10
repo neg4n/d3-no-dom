@@ -3,8 +3,6 @@ import { prepareSvgServerSideRenderer } from 'd3-no-dom'
 import { chartResponse } from '../src/chart-response.js'
 import { Linkedom } from '../src/linkedom.js'
 
-// One renderer per function instance, created when the module loads. With Fluid compute an
-// instance serves several requests at once, and every render gets its own svg element.
 const { render } = prepareSvgServerSideRenderer({ d3Instance: d3, domProvider: Linkedom })
 
 export function GET(request: Request): Promise<Response> {
