@@ -10,6 +10,10 @@ const drawCircle = ({ d3Selection }: { d3Selection: D3Selection<SVGSVGElement> }
   d3Selection.append('circle').attr('r', 40)
 }
 
+const drawNonLatin1Text = ({ d3Selection }: { d3Selection: D3Selection<SVGSVGElement> }) => {
+  d3Selection.append('text').text('Przychód: 12 zł · 3 € · 📈')
+}
+
 function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomProvider<T>) {
   const createRenderer = () => prepareSvgServerSideRenderer({ d3Instance: d3, domProvider })
 
@@ -186,6 +190,15 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
 
         const markup = await render(drawCircle)
         const dataUrl = await render(drawCircle, { asBase64: true })
+
+        expect(decodeSvgDataUrl(dataUrl)).toBe(markup)
+      })
+
+      it('encodes text outside Latin-1 as UTF-8', async () => {
+        const { render } = createRenderer()
+
+        const markup = await render(drawNonLatin1Text)
+        const dataUrl = await render(drawNonLatin1Text, { asBase64: true })
 
         expect(decodeSvgDataUrl(dataUrl)).toBe(markup)
       })
