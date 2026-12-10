@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { toSvgBase64 } from '../src/utils'
 
+const PREFIX = 'data:image/svg+xml;base64,'
+
 describe(toSvgBase64, () => {
-  it('should convert SVG string to base64', () => {
-    const svgString = '<svg><rect x="10" y="10" width="100" height="100" /></svg>'
+  it('returns a base64 svg data URL', () => {
+    const svg = '<svg><rect x="10" y="10" width="100" height="100" /></svg>'
 
-    const base64 = toSvgBase64(svgString)
+    const dataUrl = toSvgBase64(svg)
 
-    expect(base64).toContain(
-      'PHN2Zz48cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiAvPjwvc3ZnPg=='
-    )
+    expect(dataUrl).toBe(`${PREFIX}${btoa(svg)}`)
   })
 })
