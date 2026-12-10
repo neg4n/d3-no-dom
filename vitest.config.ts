@@ -1,11 +1,30 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    coverage: {
-      reporter: ["text", "json-summary", "json"],
-      reportOnFailure: true,
+    globals: true,
+    environment: 'node',
+    include: ['test/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    exclude: ['node_modules', 'dist'],
+    typecheck: {
+      enabled: true,
+      tsconfig: './tsconfig.test.json',
     },
-    include: ["test/**/*.test.ts", "test/**/*.spec.ts"],
+    coverage: {
+      reporter: ['text', 'html', 'lcov', 'json-summary', 'json'],
+      exclude: [
+        'node_modules/',
+        'dist/',
+        'test/',
+        '**/*.d.ts',
+        'rolldown.config.ts',
+        'vitest.config.ts',
+      ],
+    },
   },
-});
+  resolve: {
+    alias: {
+      '@': new URL('src', import.meta.url).pathname,
+    },
+  },
+})
