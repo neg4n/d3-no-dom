@@ -1,6 +1,6 @@
 import { safeHtml } from 'common-tags'
 import type * as D3 from 'd3'
-import { clone, isString, mergeDeep, set } from 'remeda'
+import { isString, mergeDeep } from 'remeda'
 import type { PartialDeep, Promisable, RequiredDeep } from 'type-fest'
 import { toSvgBase64 } from './utils.js'
 
@@ -59,6 +59,28 @@ const DEFAULT_RENDER_OPTIONS: RequiredDeep<PrepareSvgServerSideRenderOptions> = 
   asBase64: false,
 }
 
+// Wraps the svg node handed to the render function in safe mode. Writes to innerHTML are
+// escaped, so markup lands as text. Writes to outerHTML are ignored: they would replace the
+// node the renderer reads. Every other read and write goes to the node itself, because DOM
+// implementations such as jsdom 30+ reject getters and methods called on a proxy.
+function createSafeSvgNode(svgNode: SVGSVGElement): SVGSVGElement {
+  return new Proxy(svgNode, {
+    get(target, property) {
+      const value: unknown = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+    set(target, property, value) {
+      if (property === 'outerHTML') {
+        return true
+      }
+      if (property === 'innerHTML' && typeof value === 'string') {
+        return Reflect.set(target, property, safeHtml`${value}`, target)
+      }
+      return Reflect.set(target, property, value, target)
+    },
+  })
+}
+
 export function prepareSvgServerSideRenderer<T extends DomWithBody>({
   d3Instance,
   domProvider,
@@ -78,38 +100,16 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
     svgNode.setAttribute('height', `${renderOptions.svg.height}`)
     svgNode.setAttribute('viewBox', `${renderOptions.svg.viewBox}`)
 
-    const svgToOperate = renderOptions.safe
-      ? new Proxy(svgNode, {
-          // DOM implementations such as jsdom 30+ reject getters and methods called on a
-          // proxy, so reads go to the node itself.
-          get(target, property) {
-            const value: unknown = Reflect.get(target, property, target)
-            return typeof value === 'function' ? value.bind(target) : value
-          },
-          set(target, property, value) {
-            const allowedProps = ['innerHTML', 'outerHTML']
-            const propertyKey = property as keyof SVGSVGElement
-            if (allowedProps.includes(property.toString()) && typeof value === 'string') {
-              set(target, propertyKey, safeHtml`${value}`)
-              return true
-            }
-
-            set(target, propertyKey, value)
-            return true
-          },
-        })
-      : svgNode
-
     // Every render gets its own node, so concurrent renders on one renderer never share one.
     dom.window.document.body.append(svgNode)
     try {
       const result = await fn({
         currentDom: dom,
-        svgNode: svgToOperate,
+        svgNode: renderOptions.safe ? createSafeSvgNode(svgNode) : svgNode,
         d3Selection: d3Instance.select(svgNode),
       })
-      const renderedHtmlString = clone(isString(result) ? result : svgToOperate.outerHTML)
-      return renderOptions.asBase64 ? toSvgBase64(renderedHtmlString) : renderedHtmlString
+      const markup = isString(result) ? result : svgNode.outerHTML
+      return renderOptions.asBase64 ? toSvgBase64(markup) : markup
     } finally {
       svgNode.remove()
     }

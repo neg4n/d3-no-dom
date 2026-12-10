@@ -131,6 +131,28 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
         expect(parseSvg(result).getAttribute('role')).toBe('img')
       })
 
+      it('applies property writes on the svg node', async () => {
+        const { render } = createRenderer()
+
+        const result = await render(({ svgNode }) => {
+          svgNode.id = 'revenue-chart'
+        })
+
+        expect(parseSvg(result).id).toBe('revenue-chart')
+      })
+
+      it('escapes markup assigned through innerHTML', async () => {
+        const { render } = createRenderer()
+
+        const result = await render(({ svgNode }) => {
+          svgNode.innerHTML = '<script>alert("xss")</script>'
+        })
+
+        const svg = parseSvg(result)
+        expect(svg.querySelector('script')).toBeNull()
+        expect(svg.textContent).toBe('<script>alert("xss")</script>')
+      })
+
       it('ignores an outerHTML write that would replace the svg', async () => {
         const { render } = createRenderer()
 
