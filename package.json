@@ -78,6 +78,7 @@
     "@types/jsdom": "^30.0.0",
     "@vitest/coverage-v8": "4.1.12",
     "d3": "^7.9.2",
+    "happy-dom": "^21.0.4",
     "husky": "9.1.7",
     "jsdom": "^31.0.1",
     "linkedom": "^0.18.15",
