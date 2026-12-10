@@ -82,6 +82,12 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
     svgNode.setAttribute("viewBox", `${renderOptions.svg.viewBox}`);
 
     const svgToOperate = renderOptions.safe ? new Proxy(svgNode, {
+      // DOM implementations such as jsdom 30+ reject getters and methods called on a
+      // proxy, so reads go to the node itself.
+      get(target, property) {
+        const value: unknown = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
       set(target, property, value) {
         const allowedProps = ["innerHTML", "outerHTML"];
         const propertyKey = property as keyof SVGSVGElement

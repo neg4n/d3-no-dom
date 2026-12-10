@@ -77,6 +77,16 @@ describe("prepareSvgServerSideRenderer (linkedom)", () => {
     expect(result).toContain('r="40"');
   });
 
+  it("should let the render function call svg node methods in safe mode", async () => {
+    const { render } = prepareGenericRenderer();
+
+    const result = await render(({ svgNode }) => {
+      svgNode.setAttribute("data-chart", "bars");
+    });
+
+    expect(result).toContain('data-chart="bars"');
+  });
+
   it("should create SVG safely by setting sanitized using innerHTML directly", async () => {
     const { render } = prepareGenericRenderer();
 
