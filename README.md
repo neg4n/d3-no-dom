@@ -17,7 +17,7 @@ Render [d3][d3] charts to SVG on the server, where there is no browser DOM: in [
 - Turn charts into PNGs with [resvg][resvg], or place them in [satori][satori] and [`next/og`][next-og] layouts. See [Render a chart as an image](#render-a-chart-as-an-image).
 - Reuse one renderer across concurrent requests. Every render gets its own `<svg>`.
 - Escape markup written through `svgNode.innerHTML` by default.
-- Ships ESM, CommonJS and TypeScript types.
+- Ships ESM, CommonJS and TypeScript types, with no dependencies of its own.
 
 ## Install
 
@@ -267,7 +267,7 @@ Creates an `<svg>`, calls `fn`, removes the `<svg>` again, and resolves to its m
 | `svg.width` | `100` | The `width` attribute. |
 | `svg.height` | `100` | The `height` attribute. |
 | `svg.viewBox` | `'0 0 100 100'` | The `viewBox` attribute: four numbers, separated by spaces or commas. |
-| `safe` | `true` | Escapes strings written to `svgNode.innerHTML`, so markup appears as text, and ignores writes to `svgNode.outerHTML`. Other reads, writes and method calls on `svgNode` work as usual. `d3Selection` is not filtered. |
+| `safe` | `true` | Writes strings assigned to `svgNode.innerHTML` as text, so markup in them is not parsed, and ignores writes to `svgNode.outerHTML`. Other reads, writes and method calls on `svgNode` work as usual. `d3Selection` is not filtered. |
 | `asBase64` | `false` | Resolves to a `data:image/svg+xml;base64,` URL of the UTF-8 encoded SVG instead of markup. |
 
 The package also exports the types `DomProvider`, `DomWithBody`, `D3Selection`, `PrepareSvgServerSideRender`, `PrepareSvgServerSideRenderOptions`, `SvgViewbox` and `WindowLike`.

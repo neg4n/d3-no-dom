@@ -192,6 +192,17 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
         expect(svg.textContent).toBe('<script>alert("xss")</script>')
       })
 
+      it('keeps the text written through innerHTML as it is, whitespace included', async () => {
+        const { render } = createRenderer()
+        const text = '  Revenue:\n    <b>12 zł</b> & more  '
+
+        const result = await render(({ svgNode }) => {
+          svgNode.innerHTML = text
+        })
+
+        expect(parseSvg(result).textContent).toBe(text)
+      })
+
       it('ignores an outerHTML write that would replace the svg', async () => {
         const { render } = createRenderer()
 
