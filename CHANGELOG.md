@@ -1,5 +1,23 @@
 # d3-no-dom
 
+## 2.2.0
+
+### Minor Changes
+
+- fea9fc7: Ship CommonJS next to ESM, with an `exports` map: `import` and `require('d3-no-dom')` both work, and the types come from one bundled `dist/index.d.ts`. The package is marked `sideEffects: false`, so bundlers can drop it when it is unused. Imports of files inside `dist/`, such as `d3-no-dom/dist/index.js`, are no longer available. Import from `d3-no-dom` instead.
+- 9c44f0c: Export the types `DomProvider`, `DomWithBody`, `D3Selection`, `PrepareSvgServerSideRender`, `PrepareSvgServerSideRenderOptions`, `SvgViewbox` and `WindowLike`, so code around `render` can be typed, for example a helper that takes a render function.
+
+### Patch Changes
+
+- 7445304: Encode the SVG as UTF-8 for `asBase64`. Text outside Latin-1, such as `zł`, `€` or emoji, made `render` throw, and Latin-1 letters such as `é` were written as single Latin-1 bytes, which are invalid in the UTF-8 that SVG parsers expect. Output for ASCII-only SVGs is unchanged.
+- 3616a6f: Keep concurrent renders on one renderer apart. `d3Selection` used to select the first `<svg>` in the document, so a render that started while another was still running drew into the other render's chart. This happens when a module-level renderer serves overlapping requests, as on Vercel with Fluid compute. The `<svg>` is now also removed when the render function throws, so a failed render no longer leaks into the next one.
+- f4bfd11: In safe mode, write strings assigned to `svgNode.innerHTML` as the node's text, exactly as given. The escaping before this also trimmed the text and removed its line breaks and indentation. d3-no-dom no longer depends on common-tags, so it installs no dependencies besides your d3.
+- ce47f0b: Fix reads and method calls on the `svgNode` that render functions get in safe mode, the default. With jsdom 30 and later, every `render` call threw `'get outerHTML' called on an object that is not a valid instance of Element`. With linkedom, method calls such as `svgNode.setAttribute()` had no effect. Reads and method calls now go to the node itself.
+- 62f8332: Apply writes to the `svgNode` that render functions get in safe mode, the default. Property writes such as `svgNode.id = 'chart'` were dropped. Strings written to `svgNode.innerHTML` were dropped too. They are now escaped and appear as text, as the `safe` option describes. Writes to `svgNode.outerHTML` are still ignored.
+- fef2752: Declare the SVG namespace on the rendered `<svg>` (`xmlns="http://www.w3.org/2000/svg"`). DOM libraries leave it out when they serialize an element of an HTML document, so the output was not a valid SVG file: resvg rejected it, and browsers showed nothing for an `<img>` with the `asBase64` data URL. Markup returned by the render function itself is not changed.
+- a84a593: Type the render options without type-fest. The type declarations of 2.1.0 imported type-fest, which was not installed with the package, so TypeScript typed the options as `any` and did not report wrong ones. The declarations now import only d3.
+- 42f6afd: Treat a render option set to `undefined` as not passed. `{ safe: undefined }` turned safe mode off, `{ svg: undefined }` made `render` throw, and `{ svg: { width: undefined } }` wrote `width="undefined"`. Each now falls back to its default. d3-no-dom no longer depends on remeda.
+
 ## 2.1.0 (2024-07-16)
 
 ### Bug Fixes

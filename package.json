@@ -1,6 +1,6 @@
 {
   "name": "d3-no-dom",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Render d3 charts to SVG without a browser DOM, in Vercel Functions and other server runtimes",
   "type": "module",
   "main": "./dist/index.cjs",
