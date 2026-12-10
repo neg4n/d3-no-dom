@@ -7,6 +7,9 @@ github-license|owner=neg4n|repo=d3-no-dom
 static|label=d3|message=v7|href=https://d3js.org
 -->
 <!-- promat:begin:badges top -->
+
+<a href="https://www.npmjs.com/package/d3-no-dom"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/npm/dy/d3-no-dom?style=flat-square&color=f5f5f5&labelColor=e5e5e5" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/npm/dy/d3-no-dom?style=flat-square&color=111111&labelColor=050505" /><img alt="Yearly npm downloads for the d3-no-dom library" src="https://img.shields.io/npm/dy/d3-no-dom?style=flat-square&color=111111&labelColor=050505" /></picture></a> <a href="https://github.com/neg4n/d3-no-dom/blob/HEAD/LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/license/neg4n/d3-no-dom?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=license&logo=github&logoColor=111111" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/neg4n/d3-no-dom?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /><img alt="License information for neg4n/d3-no-dom" src="https://img.shields.io/github/license/neg4n/d3-no-dom?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /></picture></a> <a href="https://d3js.org"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/d3-v7-111111?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=d3&message=v7" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/d3-v7-111111?style=flat-square&color=111111&labelColor=050505&label=d3&message=v7" /><img alt="d3: v7" src="https://img.shields.io/badge/d3-v7-111111?style=flat-square&color=111111&labelColor=050505&label=d3&message=v7" /></picture></a>
+
 <!-- promat:end:badges top -->
 
 Render [d3][d3] charts to SVG on the server, where there is no browser DOM: in [Vercel Functions][vercel-functions], API routes, and scripts. You bring d3 and a DOM library ([linkedom][linkedom], [happy-dom][happy-dom] or [jsdom][jsdom]). d3-no-dom gives your d3 code an `<svg>` to draw into and returns the markup.
@@ -21,11 +24,33 @@ Render [d3][d3] charts to SVG on the server, where there is no browser DOM: in [
 
 ## Install
 
+<!-- promat:spec:install deps
+config|packages="d3-no-dom d3 linkedom"|managers="pnpm npm yarn bun"
+-->
+<!-- promat:begin:install deps -->
+
 ```sh
 pnpm add d3-no-dom d3 linkedom
-# or
-npm i d3-no-dom d3 linkedom
 ```
+
+<details>
+<summary>npm, yarn, bun</summary>
+
+```sh
+npm install d3-no-dom d3 linkedom
+```
+
+```sh
+yarn add d3-no-dom d3 linkedom
+```
+
+```sh
+bun add d3-no-dom d3 linkedom
+```
+
+</details>
+
+<!-- promat:end:install deps -->
 
 Pick one DOM library. All three are tested with every release, and the [Vercel example](examples/vercel-functions) has a function for each:
 
