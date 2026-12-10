@@ -25,7 +25,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': new URL('src', import.meta.url).pathname,
-      // examples/ import the package by name, as an app would. Tests run them against src/.
       'd3-no-dom': new URL('src/index.ts', import.meta.url).pathname,
     },
   },

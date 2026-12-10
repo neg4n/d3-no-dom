@@ -14,7 +14,6 @@ const svgWith = (markup: string) => {
   return svg
 }
 
-// The x and y extremes of a path written by opentype.js, whose commands are all absolute.
 const extent = (path: Element | null) => {
   const numbers = (path?.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/gu) ?? []).map(Number)
   const xs = numbers.filter((_, i) => i % 2 === 0)

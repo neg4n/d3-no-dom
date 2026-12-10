@@ -20,7 +20,6 @@ export const DEFAULT_BARS: Bar[] = [
   { label: 'Fri', value: 22 },
 ]
 
-// Reads `?data=Mon:12,Tue:19` into bars. Without the parameter, the chart shows DEFAULT_BARS.
 export function parseBars(data: string | null): BarsResult {
   if (data === null) {
     return { ok: true, bars: DEFAULT_BARS }

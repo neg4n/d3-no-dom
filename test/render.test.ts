@@ -292,7 +292,6 @@ function describeRenderer<T extends DomWithBody>(name: string, domProvider: DomP
       it('keeps concurrent renders apart', async () => {
         const { render } = createRenderer()
 
-        // The first render is still waiting when the second one starts and finishes.
         const [first, second] = await Promise.all([
           render(async ({ d3Selection }) => {
             await sleep(20)

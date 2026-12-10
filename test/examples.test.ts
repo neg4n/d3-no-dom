@@ -82,10 +82,12 @@ describe.each(routes)('examples/vercel-functions/api/$name', ({ get }) => {
   })
 })
 
-// The width and height from a PNG's IHDR chunk, which follows the 8-byte signature.
+const IHDR_WIDTH_OFFSET = 16
+const IHDR_HEIGHT_OFFSET = 20
+
 const pngSize = (png: Uint8Array) => {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength)
-  return { width: view.getUint32(16), height: view.getUint32(20) }
+  return { width: view.getUint32(IHDR_WIDTH_OFFSET), height: view.getUint32(IHDR_HEIGHT_OFFSET) }
 }
 
 describe('examples/vercel-functions/api/png', () => {
@@ -117,7 +119,6 @@ describe('examples/vercel-functions/api/png', () => {
   })
 })
 
-// The d3 chart that satori embeds in the card as an <image> with a base64 data URL.
 const chartIn = (card: SVGSVGElement) =>
   parseSvg(decodeSvgDataUrl(card.querySelector('image')?.getAttribute('href') ?? ''))
 
