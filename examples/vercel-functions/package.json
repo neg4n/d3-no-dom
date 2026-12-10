@@ -1,20 +1,24 @@
 {
   "name": "d3-no-dom-vercel-functions",
   "private": true,
-  "description": "d3 bar charts rendered by Vercel Functions with d3-no-dom, on jsdom, linkedom and happy-dom",
+  "description": "d3 bar charts rendered by Vercel Functions with d3-no-dom: SVG on jsdom, linkedom and happy-dom, a PNG with resvg-js and a social card with satori",
   "type": "module",
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "d3": "^7.9.0",
     "d3-no-dom": "^2.2.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1",
-    "linkedom": "^0.18.15"
+    "linkedom": "^0.18.15",
+    "opentype.js": "2.0.0",
+    "satori": "^0.64.3"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
-    "@types/jsdom": "^30.0.0"
+    "@types/jsdom": "^30.0.0",
+    "@types/opentype.js": "^1.3.10"
   }
 }

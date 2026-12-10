@@ -13,7 +13,8 @@ Render [d3][d3] charts to SVG on the server, where there is no browser DOM: in [
 
 - Use all of d3, including selections, joins, scales and axes, unchanged.
 - Render functions can be async, so you can fetch data while you draw.
-- Return the SVG as markup or as a base64 data URL, for example for [satori][satori] or an `<img>` tag.
+- Return the SVG as markup or as a base64 data URL, for example for an `<img>` tag.
+- Turn charts into PNGs with [resvg][resvg], or place them in [satori][satori] and [`next/og`][next-og] layouts. See [Render a chart as an image](#render-a-chart-as-an-image).
 - Reuse one renderer across concurrent requests. Every render gets its own `<svg>`.
 - Escape markup written through `svgNode.innerHTML` by default.
 - Ships ESM, CommonJS and TypeScript types.
@@ -84,6 +85,128 @@ The sizes are the unzipped functions that `vercel build` produced for the exampl
    ```
 
 The [Vercel example](examples/vercel-functions) is a complete project: a bar chart with axes, query-string input, and one function each for linkedom, happy-dom and jsdom.
+
+## Render a chart as an image
+
+d3-no-dom returns SVG. Where you need pixels, or a chart inside a larger layout, add one of these:
+
+| You want | Add | Output |
+| --- | --- | --- |
+| The chart as a PNG | [resvg-js][resvg] | PNG |
+| The chart inside a layout with text, such as a title | [satori][satori] | SVG |
+| That layout as a PNG, for example for `og:image` | [`next/og`][next-og] in Next.js | PNG |
+
+The three tools do different jobs. satori lays out HTML and CSS and writes SVG. It draws no pixels. resvg turns SVG into pixels and does no layout. `next/og` and [`@vercel/og`][vercel-og] combine the two: satori for layout and the WebAssembly build of resvg for the PNG. If you use one of them, you don't need resvg-js too.
+
+A Vercel Function has almost no system fonts. Text that renders on your machine can be missing after you deploy, so give these tools the font files to draw with. They read TTF and OTF, not WOFF2. The [Vercel example](examples/vercel-functions) uses [Geist][geist] from `fonts/`.
+
+### Turn a chart into a PNG with resvg-js
+
+Render the SVG, then pass it to `Resvg` with your font. `sansSerifFamily` makes the font answer for `sans-serif`, the family d3 axes use.
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { Resvg } from '@resvg/resvg-js'
+
+// A path built from import.meta.url tells Vercel to include the font in the function.
+const fontFile = fileURLToPath(new URL('../fonts/Geist-Regular.ttf', import.meta.url))
+
+const svg = await render(drawChart, { svg: { width: 640, height: 320, viewBox: '0 0 640 320' } })
+const png = new Resvg(svg, {
+  fitTo: { mode: 'zoom', value: 2 },
+  font: {
+    loadSystemFonts: false,
+    fontFiles: [fontFile],
+    defaultFontFamily: 'Geist',
+    sansSerifFamily: 'Geist',
+  },
+})
+  .render()
+  .asPng()
+
+return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } })
+```
+
+resvg-js installs a native binary for the platform that runs `npm install`. When Vercel builds your project, that is Linux. If you run `vercel build` on macOS or Windows and upload the result with `vercel deploy --prebuilt`, the function gets the binary for your machine instead and fails. In that case, use [`@resvg/resvg-wasm`][resvg-wasm], which runs everywhere. [`api/png.ts`](examples/vercel-functions/api/png.ts) is the complete function.
+
+### Place a chart in a satori layout
+
+Render the chart with `asBase64: true` and use the data URL as the `src` of an `<img>`:
+
+```tsx
+import satori from 'satori'
+
+const chart = await render(drawChart, {
+  svg: { width: 640, height: 320, viewBox: '0 0 640 320' },
+  asBase64: true,
+})
+
+const svg = await satori(
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div style={{ fontSize: 48 }}>Weekly signups</div>
+    <img src={chart} width={920} height={460} />
+  </div>,
+  { width: 1200, height: 630, fonts: [{ name: 'Geist', data: geist, weight: 400, style: 'normal' }] }
+)
+```
+
+satori draws its own text, such as the title, with the fonts you pass. The chart is an image, so its `<text>` is drawn later, by whatever displays the result. A browser uses its own fonts. `next/og` uses resvg, which on a Vercel Function finds no fonts for the chart and draws it without labels. To make labels independent of fonts, convert the chart's `<text>` into `<path>` outlines before you return:
+
+```ts
+const chart = await render(
+  ({ d3Selection, svgNode }) => {
+    drawChart({ d3Selection })
+    textToPaths(svgNode, font)
+  },
+  { svg: { width: 640, height: 320, viewBox: '0 0 640 320' }, asBase64: true }
+)
+```
+
+`textToPaths` is in [`src/text-to-paths.ts`](examples/vercel-functions/src/text-to-paths.ts) of the Vercel example. It draws the glyphs with [opentype.js][opentype] and supports what d3 axes and labels use. Copy it into your project. [`api/card.ts`](examples/vercel-functions/api/card.ts) is the complete function. It uses no React, because satori also takes plain objects in the shape of React elements.
+
+### Make an Open Graph image with next/og
+
+In Next.js, return an `ImageResponse` from a route handler. It lays out the JSX with satori and responds with a PNG. Convert the chart's text into paths, as in the previous section.
+
+```tsx
+// app/og/route.tsx
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { ImageResponse } from 'next/og'
+
+export async function GET() {
+  const geist = await readFile(join(process.cwd(), 'fonts/Geist-Regular.ttf'))
+  const font = parseFont(geist)
+  const chart = await render(
+    ({ d3Selection, svgNode }) => {
+      drawChart({ d3Selection })
+      textToPaths(svgNode, font)
+    },
+    { svg: { width: 640, height: 320, viewBox: '0 0 640 320' }, asBase64: true }
+  )
+
+  return new ImageResponse(
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 24,
+        width: '100%',
+        height: '100%',
+        background: 'white',
+      }}
+    >
+      <div style={{ fontSize: 48 }}>Weekly signups</div>
+      <img src={chart} width={920} height={460} />
+    </div>,
+    { width: 1200, height: 630, fonts: [{ name: 'Geist', data: geist, weight: 400, style: 'normal' }] }
+  )
+}
+```
+
+Outside Next.js, the same `ImageResponse` comes from `@vercel/og`. Version 1.0.3 fails to load in Node.js ES modules ([vercel/satori#971][og-971]). Until a fixed version is out, use `next/og` in Next.js, or satori and resvg-js on their own.
 
 ## Connect a DOM library
 
@@ -176,3 +299,10 @@ Released under the [MIT](LICENSE) license. Copyright © 2024–2026 Igor Klepack
 [fluid-compute]: https://vercel.com/docs/fluid-compute
 [cfworkers]: https://workers.cloudflare.com/
 [satori]: https://github.com/vercel/satori
+[resvg]: https://github.com/thx/resvg-js
+[resvg-wasm]: https://www.npmjs.com/package/@resvg/resvg-wasm
+[next-og]: https://nextjs.org/docs/app/api-reference/functions/image-response
+[vercel-og]: https://vercel.com/docs/og-image-generation
+[og-971]: https://github.com/vercel/satori/issues/971
+[geist]: https://vercel.com/font
+[opentype]: https://github.com/opentypejs/opentype.js
