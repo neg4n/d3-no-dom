@@ -1,5 +1,14 @@
 # d3-no-dom
 
+<!-- promat:spec:badges top
+config|style=flat-square
+npm-downloads|package=d3-no-dom|period=year
+github-license|owner=neg4n|repo=d3-no-dom
+static|label=d3|message=v7|href=https://d3js.org
+-->
+<!-- promat:begin:badges top -->
+<!-- promat:end:badges top -->
+
 Fully use [`d3.js`][d3] in environments without DOM, such as [Cloudflare Workers][cfworkers] or [Vercel Functions][vercel-functions]
 
 ## Features
@@ -46,7 +55,7 @@ The `d3-no-dom` library does not provide any underlying DOM implementation, givi
 
 ## How to use
 
-1. At first, you must supply your own d3 instance and dom provider to the `d3-no-dom`'s `prepreSvgServerSideRenderer`
+1. At first, you must supply your own d3 instance and dom provider to the `d3-no-dom`'s `prepareSvgServerSideRenderer`
 
   - using [linkedom][linkedom] **(recommended)**
     ```ts
@@ -102,12 +111,23 @@ The `d3-no-dom` library does not provide any underlying DOM implementation, givi
   ```
 
 3. (Optionally) adjust your configuration or the [render function's options](
-https://github.com/neg4n/d3-no-dom/blob/main/src/index.ts#L32-L39) directly in order to e.g. disable sanitizing
+https://github.com/neg4n/d3-no-dom/blob/main/src/index.ts#L42-L50) directly in order to e.g. disable sanitizing
 the HTML or control the return value _(whether it should be HTML or base64 - where second is specifically useful with usage with [satori][satori])_
 
-### License & contributing
+## Contributing
 
-The MIT License. All contributions are welcome!
+All contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and how releases are made.
+
+## License
+
+<!-- promat:spec:license legal
+config|license=MIT|holder="Igor Klepacki a.k.a \"neg4n\""|since=2024
+-->
+<!-- promat:begin:license legal -->
+
+Released under the [MIT](LICENSE) license. Copyright © 2024–2026 Igor Klepacki a.k.a "neg4n".
+
+<!-- promat:end:license legal -->
 
 [linkedom]: https://github.com/WebReflection/linkedom
 [vercel-functions]: https://vercel.com/docs/functions#vercel-functions
