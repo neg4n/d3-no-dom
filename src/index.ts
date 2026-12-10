@@ -1,8 +1,9 @@
 import { safeHtml } from 'common-tags'
 import type * as D3 from 'd3'
 import { isString, mergeDeep } from 'remeda'
-import type { PartialDeep, Promisable, RequiredDeep } from 'type-fest'
 import { toSvgBase64 } from './utils.js'
+
+type Promisable<T> = T | PromiseLike<T>
 
 export type WindowLike = {
   document: Document & {
@@ -39,7 +40,17 @@ export type SvgViewbox =
   | `${NumericString},${NumericString},${NumericString},${NumericString}`
   | `${NumericString} ${NumericString} ${NumericString} ${NumericString}`
 
-export type PrepareSvgServerSideRenderOptions = PartialDeep<{
+export interface PrepareSvgServerSideRenderOptions {
+  svg?: {
+    width?: number
+    height?: number
+    viewBox?: SvgViewbox
+  }
+  safe?: boolean
+  asBase64?: boolean
+}
+
+interface ResolvedRenderOptions {
   svg: {
     width: number
     height: number
@@ -47,12 +58,12 @@ export type PrepareSvgServerSideRenderOptions = PartialDeep<{
   }
   safe: boolean
   asBase64: boolean
-}>
+}
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
 
-const DEFAULT_RENDER_OPTIONS: RequiredDeep<PrepareSvgServerSideRenderOptions> = {
+const DEFAULT_RENDER_OPTIONS: ResolvedRenderOptions = {
   svg: {
     width: 100,
     height: 100,
@@ -94,10 +105,7 @@ export function prepareSvgServerSideRenderer<T extends DomWithBody>({
     fn: PrepareSvgServerSideRender<T>,
     options: PrepareSvgServerSideRenderOptions = {}
   ) => {
-    const renderOptions = mergeDeep(
-      DEFAULT_RENDER_OPTIONS,
-      options
-    ) as RequiredDeep<PrepareSvgServerSideRenderOptions>
+    const renderOptions = mergeDeep(DEFAULT_RENDER_OPTIONS, options) as ResolvedRenderOptions
     const svgNode = dom.window.document.createElementNS(SVG_NAMESPACE, 'svg')
     // DOM libraries serialize an element of an HTML document without its namespace. Without
     // xmlns, the markup is not an SVG file: resvg rejects it and <img> data URLs show nothing.
