@@ -1,5 +1,11 @@
 # d3-no-dom
 
+## 2.2.1
+
+### Patch Changes
+
+- ed2692c: Update the README on npm. The install commands now start with npm, and a new Contributors section shows everyone who has contributed to the repository. The library itself is unchanged.
+
 ## 2.2.0
 
 ### Minor Changes
