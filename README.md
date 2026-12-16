@@ -3,7 +3,7 @@
 <!-- promat:spec:badges top
 config|style=flat-square
 npm-downloads|package=d3-no-dom|period=year
-github-license|owner=neg4n|repo=d3-no-dom
+github-license|repository=neg4n/d3-no-dom
 static|label=d3|message=v7|href=https://d3js.org
 -->
 <!-- promat:begin:badges top -->
@@ -22,22 +22,22 @@ Render [d3][d3] charts to SVG on the server, where there is no browser DOM: in [
 - Escape markup written through `svgNode.innerHTML` by default.
 - Ships ESM, CommonJS and TypeScript types, with no dependencies of its own.
 
-## Install
+## Installation
 
-<!-- promat:spec:install deps
-config|packages="d3-no-dom d3 linkedom"|managers="pnpm npm yarn bun"
+<!-- promat:spec:install install
+config|from=package.json|packages="d3 linkedom"
 -->
-<!-- promat:begin:install deps -->
-
-```sh
-pnpm add d3-no-dom d3 linkedom
-```
-
-<details>
-<summary>npm, yarn, bun</summary>
+<!-- promat:begin:install install -->
 
 ```sh
 npm install d3-no-dom d3 linkedom
+```
+
+<details>
+<summary>pnpm, yarn, bun</summary>
+
+```sh
+pnpm add d3-no-dom d3 linkedom
 ```
 
 ```sh
@@ -50,7 +50,7 @@ bun add d3-no-dom d3 linkedom
 
 </details>
 
-<!-- promat:end:install deps -->
+<!-- promat:end:install install -->
 
 Pick one DOM library. All three are tested with every release, and the [Vercel example](examples/vercel-functions) has a function for each:
 
@@ -304,6 +304,17 @@ d3-no-dom only needs the JavaScript built-ins plus `btoa` and `TextEncoder` for 
 ## Contributing
 
 All contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and how releases are made.
+
+## Contributors
+
+<!-- promat:spec:contributors people
+config|repository=neg4n/d3-no-dom
+-->
+<!-- promat:begin:contributors people -->
+
+[![Contributors to neg4n/d3-no-dom](https://contrib.rocks/image?repo=neg4n%2Fd3-no-dom)](https://github.com/neg4n/d3-no-dom/graphs/contributors)
+
+<!-- promat:end:contributors people -->
 
 ## License
 
